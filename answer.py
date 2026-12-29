@@ -26,11 +26,13 @@ SYSTEM = """너는 쇼핑몰 상담원이다.
 
 
 def sections(product_id: str) -> list[str]:
-    """상세 페이지를 ## 구역별로 나눠 '상품 이름 - 구역: 내용' 줄로 돌려준다."""
+    """상세 페이지를 '상품 이름 - 구역: 내용' 줄로 나눈다. 첫 줄은 카테고리와 가격이다."""
     text = (ROOT / "data" / "pages" / f"{product_id}.md").read_text(encoding="utf-8")
     name = text.splitlines()[0].removeprefix("# ")
-    lines = []
-    for block in text.split("\n## ")[1:]:
+    head, *blocks = text.split("\n## ")
+    info = [s.removeprefix("- ") for s in head.splitlines() if s.startswith(("- 카테고리:", "- 가격:"))]
+    lines = [f"{name} - 상품 정보: {', '.join(info)}"]
+    for block in blocks:
         title, _, body = block.partition("\n")
         if title.strip() in SKIP:
             continue
@@ -49,6 +51,8 @@ def answer(search_name: str, question: str) -> tuple[str, list[str]]:
     sys.path.insert(0, str(ROOT))
     search = importlib.import_module(f"search.{search_name}").search
     found = list(dict.fromkeys(search(question, k=TOP * 4)))[:TOP]
+    if not found:  # 근거가 없으면 LLM을 부르지 않는다
+        return "자료에서 찾을 수 없습니다.", []
     return ask(build_prompt(question, found), system=SYSTEM), found
 
 
