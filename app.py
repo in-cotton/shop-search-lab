@@ -21,8 +21,9 @@ SEARCH_LABELS = {
     "random_baseline": "무작위 (비교용)",
     "keyword": "글자로 찾기 (미션 2)",
     "vector": "뜻으로 찾기 (미션 3)",
-    "my_best": "개선한 검색 (미션 4)",
+    "my_best_qwen": "개선한 검색 (미션 4)",
 }
+HIDDEN = {"__init__", "my_best", "vector_qwen"}  # 목록에 보여 주지 않을 파일
 
 with open(ROOT / "data" / "products.csv", encoding="utf-8") as f:
     PRODUCTS = {row["id"]: row for row in csv.DictReader(f)}
@@ -44,7 +45,7 @@ def show_products(product_ids: list[str]) -> None:
 st.set_page_config(page_title="상품 검색 챗봇", page_icon="🛍️")
 st.title("🛍️ 상품 검색 챗봇")
 
-names = sorted(p.stem for p in (ROOT / "search").glob("*.py") if p.stem != "__init__")
+names = sorted(p.stem for p in (ROOT / "search").glob("*.py") if p.stem not in HIDDEN)
 search_name = st.sidebar.selectbox("검색 방식", names, format_func=lambda n: SEARCH_LABELS.get(n, n))
 
 question = st.text_input("무엇을 찾으세요?", placeholder="예: 여름에 입기 시원한 바지")
